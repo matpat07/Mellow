@@ -8,10 +8,10 @@
     "start": "next start"
   },
   "dependencies": {
-    "@supabase/supabase-js": "...",
-    "next": "...",
-    "razorpay": "^2.9.9",
-    "react": "...",
-    "react-dom": "..."
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "latest",
+    "razorpay": "^2.9.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
