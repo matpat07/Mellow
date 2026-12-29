@@ -10,6 +10,7 @@
   "dependencies": {
     "@supabase/supabase-js": "...",
     "next": "...",
+    "razorpay": "^2.9.9",
     "react": "...",
     "react-dom": "..."
   }
