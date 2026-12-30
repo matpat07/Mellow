@@ -16,7 +16,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
     setError('');
     setLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(window.location.pathname);
     } catch (err) {
       setError('Could not start Google login. Please try again.');
       setLoading(false);

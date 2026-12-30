@@ -1,12 +1,28 @@
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import CartProvider from '@/components/CartProvider';
+import Navbar from '@/components/Navbar';
+import './globals.css';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-plus-jakarta-sans',
+});
+
 export const metadata = {
-  title: 'Mellow',
+  title: 'Mellow — Thick Curd Bowls & PB&J Combos',
   description: 'Thick curd. Real fruit. 25g+ protein.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={plusJakartaSans.variable}>
+      <body>
+        <CartProvider>
+          <Navbar />
+          {children}
+        </CartProvider>
+      </body>
     </html>
   );
 }

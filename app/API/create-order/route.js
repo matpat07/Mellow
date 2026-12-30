@@ -26,6 +26,41 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Ordering is currently closed.' }, { status: 403 });
     }
 
+    // 1b. Enforce daily_cutoff_hour (IST) on the server
+    const cutoffHour = Number(settings.daily_cutoff_hour ?? 0);
+    const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const tomorrowIST = new Date(nowIST);
+    tomorrowIST.setDate(tomorrowIST.getDate() + 1);
+    const tomorrowStr = tomorrowIST.toLocaleDateString('en-CA'); // YYYY-MM-DD
+
+    if (
+      delivery_date === tomorrowStr
+      && cutoffHour > 0
+      && cutoffHour < 24
+      && nowIST.getHours() >= cutoffHour
+    ) {
+      return NextResponse.json(
+        { error: `Ordering for tomorrow's batch closed at ${cutoffHour}:00 IST.` },
+        { status: 403 }
+      );
+    }
+
+    // 1c. Enforce max_daily_bowls cap (counts paid orders for that delivery date)
+    if (settings.max_daily_bowls) {
+      const { count: paidCount, error: countErr } = await supabaseAdmin
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('delivery_date', delivery_date)
+        .eq('payment_status', 'paid');
+
+      if (!countErr && paidCount >= settings.max_daily_bowls) {
+        return NextResponse.json(
+          { error: 'Sorry, this batch is completely sold out!' },
+          { status: 403 }
+        );
+      }
+    }
+
     // 2. Fetch real prices from Supabase
     const itemIds = items.map((i) => i.menu_item_id);
     const { data: menuRows, error: menuErr } = await supabaseAdmin
