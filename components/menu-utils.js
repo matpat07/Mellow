@@ -13,11 +13,11 @@ export function getProductImage(item) {
   if (name === 'fruit & nut yogurt bowl') return '/images/bowl-fruit-home.webp';
   if (name === 'choco almond yogurt bowl') return '/images/bowl-chocolate.webp';
   if (name === 'classic pbj sandwich') return '/images/sandwich-pbj.webp';
-  if (name === 'choco pb banana sandwich') return '/images/sandwich-banana.webp';
+  if (name === 'choco pb banana sandwich') return '/images/sandwich-banana-home.webp';
   if (name.includes('combo') || value.includes('combo')) return '/images/combo.webp';
   if (value.includes('sandwich') || value.includes('pb&j') || value.includes('pbj')) {
     return value.includes('banana') || value.includes('choco')
-      ? '/images/sandwich-banana.webp'
+      ? '/images/sandwich-banana-home.webp'
       : '/images/sandwich-pbj.webp';
   }
   if (value.includes('fruit') || value.includes('nut') || value.includes('exotic')) return '/images/bowl-fruit-home.webp';

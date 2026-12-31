@@ -7,16 +7,26 @@ import { useCart } from '@/components/CartProvider';
 const CUSTOMER_STORAGE_KEY = 'mellow_customer';
 const RAZORPAY_SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
 
-function getTomorrowInIst() {
+function getIstDateParts(now) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return values;
+}
+
+function getNextBatchDate(now) {
+  const values = getIstDateParts(now);
   const date = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + 1));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getNextIstMidnight(now) {
+  const values = getIstDateParts(now);
+  return Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + 1) - 330 * 60 * 1000;
 }
 
 function loadRazorpayScript() {
@@ -52,7 +62,16 @@ export default function CartPaymentForm() {
   const total = getTotal();
 
   useEffect(() => {
-    setDeliveryDate(getTomorrowInIst());
+    let timer;
+    const refreshNextBatchDate = () => {
+      const now = new Date();
+      setDeliveryDate(getNextBatchDate(now));
+      timer = window.setTimeout(
+        refreshNextBatchDate,
+        Math.max(1000, getNextIstMidnight(now) - now.getTime() + 100),
+      );
+    };
+    refreshNextBatchDate();
     try {
       const saved = window.localStorage.getItem(CUSTOMER_STORAGE_KEY);
       if (saved) {
@@ -69,6 +88,7 @@ export default function CartPaymentForm() {
     } finally {
       setIsLoaded(true);
     }
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

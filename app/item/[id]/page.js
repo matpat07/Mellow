@@ -101,7 +101,7 @@ export default function ItemDetailPage() {
             <div className="absolute inset-0 rounded-b-[45%] bg-soft-lavender/30" />
             <div className="relative mx-auto flex w-full flex-col items-center">
               <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.16em] text-app-muted">{getCategoryLabel(item)}</p>
-              <h1 className="font-display mt-1 text-center text-3xl font-bold leading-tight tracking-tight text-app-ink">{item.name}</h1>
+              <h1 className="text-hollow-antonio mt-1 text-center text-3xl font-bold leading-tight tracking-tight">{item.name}</h1>
               <span className="mt-2 rounded-full bg-warm-cream px-3 py-1 text-xs font-extrabold text-deep-violet">{getProtein(item)}</span>
               <img src={getLayerImage(item)} alt={`${item.name} shown as separated ingredients`} className="relative z-10 mx-auto mt-2 h-[280px] w-full max-w-[320px] object-contain" />
             </div>

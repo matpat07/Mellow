@@ -16,6 +16,7 @@ function getComboHeroImage(bowl, sandwich) {
   if (bowlName.includes('fruit & nut') && sandwichName.includes('classic pbj')) return '/images/combo-fruit-classic.webp';
   if (bowlName.includes('fruit & nut') && sandwichName.includes('choco pb banana')) return '/images/combo-fruit-banana.webp';
   if (bowlName.includes('choco almond') && sandwichName.includes('classic pbj')) return '/images/combo-chocolate-classic.webp';
+  if (bowlName.includes('choco almond') && sandwichName.includes('choco pb banana')) return '/images/combo-chocolate-banana.webp';
   return null;
 }
 
@@ -32,7 +33,7 @@ function Option({ item, selected, onSelect }) {
       <img src={getProductImage(item)} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-app-bg object-contain p-1" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-extrabold text-app-ink">{item.name}</span>
-        <span className="block truncate text-[0.65rem] text-app-muted">{item.description || 'Freshly made'}</span>
+        {item.description ? <span className="block whitespace-normal text-[0.65rem] leading-4 text-app-muted">{item.description}</span> : null}
       </span>
       {selected ? <Check size={18} className="shrink-0 text-deep-violet" /> : <Circle size={18} className="shrink-0 text-app-muted" />}
     </button>
@@ -120,7 +121,7 @@ export default function ComboPage() {
                 className="h-full w-full object-contain"
               />
             )}
-            <div className="absolute left-4 top-4 rounded-full bg-deep-violet px-3 py-2 text-sm font-extrabold text-white">30g+ Protein</div>
+            <div className="absolute left-4 top-4 rounded-full bg-soft-lavender px-3 py-1 text-sm font-semibold text-deep-violet">30g+ Protein</div>
           </div>
           <div className="p-5">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Yogurt bowl + sandwich</p>
@@ -148,12 +149,12 @@ export default function ComboPage() {
               type="button"
               onClick={orderCombo}
               disabled={loading || !comboItem || !isAvailable(comboItem) || !selectedBowl || !selectedSandwich}
-                className="mt-5 min-h-12 w-full rounded-xl border-0 bg-deep-violet px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted"
+                className="mt-5 min-h-12 w-full rounded-xl border-0 bg-deep-violet px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted"
             >
               {loading ? 'Loading combo…' : comboItem && !isAvailable(comboItem)
                 ? 'Combo sold out'
                 : comboItem
-                    ? `BUY NOW — ₹${comboPrice}`
+                      ? `Order Combo — ₹${comboPrice}`
                   : 'Combo unavailable'}
             </button>
             <p className="mt-2 text-center text-[0.68rem] text-app-muted">Final amount follows the active Mellow menu price.</p>

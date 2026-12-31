@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   CircleHelp,
@@ -15,66 +16,75 @@ import {
 import { useTheme } from '@/components/ThemeProvider';
 import styles from '@/components/AppShell.module.css';
 
-function SettingsLink({ href, icon: Icon, title, detail }) {
-  return (
-    <Link href={href} className={`flex items-center gap-3 rounded-2xl border ${styles.subtleBorder} bg-app-surface p-3.5 text-app-ink transition hover:bg-soft-lavender/20`}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-soft-lavender/35 text-deep-violet"><Icon size={19} strokeWidth={1.75} /></span>
-      <span className="min-w-0 flex-1"><span className="block font-extrabold">{title}</span><span className="block text-xs leading-5 text-app-muted">{detail}</span></span>
-      <ArrowRight size={17} className="shrink-0 text-app-muted" />
-    </Link>
+function SettingsRow({ href, icon: Icon, label, detail }) {
+  const className = 'flex min-h-11 items-center gap-3 border-b border-app-border/70 px-1 py-2.5 text-sm font-semibold text-deep-violet last:border-0';
+  const content = (
+    <>
+      <Icon size={18} strokeWidth={1.75} className="shrink-0 text-app-muted" />
+      <span className="min-w-0 flex-1">
+        <span className="block">{label}</span>
+        {detail ? <span className="mt-0.5 block text-xs font-normal leading-5 text-app-muted">{detail}</span> : null}
+      </span>
+      {href ? <ArrowRight size={16} className="shrink-0 text-app-muted" /> : null}
+    </>
   );
+
+  return href
+    ? <Link href={href} className={className}>{content}</Link>
+    : <div className={className}>{content}</div>;
 }
 
 function SettingsContent() {
   const { theme, setTheme } = useTheme();
-  return (
-    <main className={`${styles.doodlePage} px-4 pt-7 text-app-ink`}>
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Make it yours</p>
-        <h1 className="mt-1 text-3xl font-extrabold">Settings</h1>
 
-        <section className={`mt-5 rounded-2xl border ${styles.subtleBorder} bg-app-card p-4`}>
-          <h2 className="text-lg font-extrabold">Appearance</h2>
-          <p className="mt-1 text-sm text-app-muted">Choose the Mellow look that feels right.</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+  return (
+    <main className={`${styles.doodlePage} px-4 pt-4 text-app-ink`}>
+      <div>
+        <Link href="/home" className="flex min-h-10 items-center gap-2 text-sm font-semibold text-app-muted">
+          <ArrowLeft size={20} /> Back
+        </Link>
+        <h1 className="mt-1 text-center text-2xl font-extrabold">Settings</h1>
+
+        <section className="mt-4 rounded-2xl bg-app-card px-4 py-2 shadow-sm">
+          <h2 className="px-1 pt-1 text-sm font-extrabold">Appearance</h2>
+          <p className="px-1 pt-1 text-xs text-app-muted">Choose Light or Dark mode.</p>
+          <div className="mt-2 flex gap-2 border-t border-app-border/70 pt-2">
             {[{ value: 'light', label: 'Light', Icon: Sun }, { value: 'dark', label: 'Dark', Icon: Moon }].map(({ value, label, Icon }) => (
-              <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)} className={`flex min-h-16 items-center justify-center gap-2 rounded-2xl border text-sm font-extrabold transition ${theme === value ? 'border-deep-violet bg-deep-violet text-white' : `${styles.subtleBorder} bg-app-surface text-app-muted`}`}>
-                <Icon size={19} strokeWidth={1.75} />{label}{theme === value ? ' ✓' : ''}
+              <button
+                key={value}
+                type="button"
+                aria-pressed={theme === value}
+                onClick={() => setTheme(value)}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition ${theme === value ? 'bg-soft-lavender/35 text-deep-violet' : 'text-app-muted hover:bg-soft-lavender/20'}`}
+              >
+                <Icon size={18} strokeWidth={1.75} />
+                {label}
+                {theme === value ? ' ✓' : ''}
               </button>
             ))}
           </div>
         </section>
 
-        <section className={`mt-4 rounded-2xl border ${styles.subtleBorder} bg-app-card p-4`}>
-          <h2 className="mb-3 px-1 text-sm font-extrabold uppercase tracking-wide text-app-muted">Account</h2>
-          <SettingsLink href="/profile" icon={UserRound} title="Profile" detail="Your account and contact details" />
+        <section className="mt-3 rounded-2xl bg-app-card px-4 py-1 shadow-sm">
+          <h2 className="px-1 pt-2 text-sm font-extrabold">Account</h2>
+          <SettingsRow href="/profile" icon={UserRound} label="Profile" detail="Your account and contact details" />
         </section>
 
-        <section className={`mt-4 rounded-2xl border ${styles.subtleBorder} bg-app-card p-4`}>
-          <h2 className="mb-3 px-1 text-sm font-extrabold uppercase tracking-wide text-app-muted">Delivery &amp; Pickup</h2>
-          <div className={`flex items-start gap-3 rounded-2xl border ${styles.subtleBorder} bg-app-surface p-4`}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-soft-lavender/35 text-deep-violet"><MapPin size={19} strokeWidth={1.75} /></span>
-            <div><p className="font-extrabold">PCCOE Gate 3</p><p className="mt-1 text-xs leading-5 text-app-muted">Afternoon Break · near Girls Mess</p><p className="text-xs leading-5 text-app-muted">Pickup from 12 PM, Monday–Friday.</p></div>
-          </div>
+        <section className="mt-3 rounded-2xl bg-app-card px-4 py-1 shadow-sm">
+          <h2 className="px-1 pt-2 text-sm font-extrabold">Delivery &amp; Pickup</h2>
+          <SettingsRow icon={MapPin} label="PCCOE Gate 3" detail="Afternoon Break · near Girls Mess · 12 PM, Monday–Friday" />
         </section>
 
-        <section className={`mt-4 rounded-2xl border ${styles.subtleBorder} bg-app-card p-4`}>
-          <h2 className="mb-3 px-1 text-sm font-extrabold uppercase tracking-wide text-app-muted">Preferences &amp; Support</h2>
-          <div className="space-y-2">
-            <SettingsLink href="/notifications" icon={Bell} title="Notifications" detail="Choose order updates and pickup reminders" />
-            <SettingsLink href="mailto:mellowhealthyfoods@gmail.com" icon={CircleHelp} title="Help & Support" detail="Contact the Mellow team" />
-          </div>
+        <section className="mt-3 rounded-2xl bg-app-card px-4 py-1 shadow-sm">
+          <h2 className="px-1 pt-2 text-sm font-extrabold">Preferences &amp; Support</h2>
+          <SettingsRow href="/notifications" icon={Bell} label="Notifications" detail="Order updates and pickup reminders" />
+          <SettingsRow href="mailto:mellowhealthyfoods@gmail.com" icon={CircleHelp} label="Help & Support" detail="Contact the Mellow team" />
         </section>
 
-        <section className={`mt-4 rounded-2xl border ${styles.subtleBorder} bg-app-card p-4`}>
-          <h2 className="mb-3 px-1 text-sm font-extrabold uppercase tracking-wide text-app-muted">About &amp; Policies</h2>
-          <div className="space-y-2">
-            <div className={`flex items-start gap-3 rounded-2xl border ${styles.subtleBorder} bg-app-surface p-4`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-soft-lavender/35 text-deep-violet"><ShieldCheck size={19} strokeWidth={1.75} /></span>
-              <div><p className="font-extrabold">Fresh, small-batch food</p><p className="mt-1 text-xs leading-5 text-app-muted">Orders are prepared for the next pickup batch. Contact Mellow about changes or dietary concerns.</p></div>
-            </div>
-            <SettingsLink href="mailto:mellowhealthyfoods@gmail.com?subject=Mellow%20policies" icon={FileText} title="Policies & questions" detail="Ask us about an order or policy" />
-          </div>
+        <section className="mt-3 rounded-2xl bg-app-card px-4 py-1 shadow-sm">
+          <h2 className="px-1 pt-2 text-sm font-extrabold">About &amp; Policies</h2>
+          <SettingsRow icon={ShieldCheck} label="Fresh, small-batch food" detail="Orders are prepared for the next pickup batch. Contact Mellow about changes or dietary concerns." />
+          <SettingsRow href="mailto:mellowhealthyfoods@gmail.com?subject=Mellow%20policies" icon={FileText} label="Policies & questions" detail="Ask us about an order or policy" />
         </section>
       </div>
     </main>

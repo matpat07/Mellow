@@ -48,13 +48,15 @@ function MenuCard({ item, offset, onSelect, onAdd }) {
   return (
     <article className={`absolute top-2 w-64 -translate-x-1/2 transition-all duration-300 ease-out ${position}`} style={{ left: `calc(50% + ${offset * 96}px)` }}>
       <button type="button" onClick={() => onSelect(item, offset)} aria-label={`${offset === 0 ? 'View' : 'Center'} ${item.name}`} className="group block w-full overflow-hidden rounded-t-[999px] rounded-b-3xl bg-app-card text-left shadow-lg">
-        <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-t-[999px] bg-toasted-oat/35 px-5 pt-7">
-          <img src={getProductImage(item)} alt="" className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105" />
+        <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-t-[999px] bg-toasted-oat/35 px-5 pt-4">
+          <div className="aspect-square h-40 w-40 overflow-hidden rounded-full bg-app-surface">
+            <img src={getProductImage(item)} alt="" className="h-full w-full rounded-full object-cover transition duration-300 group-hover:scale-105" />
+          </div>
           <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-soft-lavender px-3 py-1 text-xs font-semibold text-deep-violet shadow-sm">{getProtein(item)}</span>
         </div>
         <div className="px-4 pb-4 pt-3 text-center">
           <p className="text-[0.65rem] font-bold uppercase tracking-[0.13em] text-app-muted">{getCategoryLabel(item)}</p>
-          <h3 className="text-hollow-antonio mt-1 min-h-10 text-base font-bold leading-5">{item.name}</h3>
+          <h3 className="font-sans mt-1 min-h-10 text-base font-bold leading-5 text-app-ink">{item.name}</h3>
           <p className="mt-1 font-extrabold text-deep-violet">₹{Number(item.price) || 0}</p>
         </div>
       </button>
@@ -190,7 +192,7 @@ function HomeMenuContent() {
         <section className="mt-7">
           <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Find your feel-good</p><h2 className="mt-1 text-2xl font-extrabold">Menu</h2></div><span className="text-xs font-semibold text-app-muted">Swipe to explore</span></div>
           <div className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {CATEGORIES.map(({ name, image }) => <button key={name} type="button" aria-pressed={category === name} onClick={() => name === 'Combos' ? router.push('/combo') : setCategory(name)} className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${category === name ? 'bg-deep-violet text-white' : 'bg-toasted-oat/70 text-deep-violet'}`}><img src={image} alt="" className="h-7 w-7 rounded-full object-cover" />{name}</button>)}
+            {CATEGORIES.map(({ name, image }) => <button key={name} type="button" aria-pressed={category === name} onClick={() => name === 'Combos' ? router.push('/combo') : setCategory(name)} className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${category === name ? 'bg-deep-violet text-white' : 'bg-toasted-oat/70 text-deep-violet'}`}><span className="aspect-square h-7 w-7 shrink-0 overflow-hidden rounded-full"><img src={image} alt="" className="h-full w-full rounded-full object-cover" /></span>{name}</button>)}
           </div>
           <div className="relative mt-3 h-[23rem] overflow-hidden touch-pan-y" onPointerDown={(event) => { swipeStart.current = event.clientX; }} onPointerUp={pointerUp} onPointerCancel={() => { swipeStart.current = null; }}>
             {loading ? <p role="status" className="py-10 text-center text-sm font-semibold text-app-muted">Loading fresh picks…</p>
