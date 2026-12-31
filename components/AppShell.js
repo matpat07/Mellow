@@ -17,9 +17,9 @@ export default function AppShell({ children }) {
 
   return (
     <ThemeProvider>
-      <div className="relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-app-bg shadow-2xl">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col overflow-x-hidden bg-app-bg shadow-2xl">
         {showNavigation ? <AppNav /> : null}
-        <div className={showNavigation ? 'pb-24' : ''}>
+        <div className={`flex min-h-0 flex-1 flex-col ${showNavigation ? 'pb-24' : ''}`}>
           {children}
         </div>
       </div>

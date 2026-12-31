@@ -1,12 +1,27 @@
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Antonio, Mirza, Montserrat } from 'next/font/google';
 import CartProvider from '@/components/CartProvider';
 import AppShell from '@/components/AppShell';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const montserrat = Montserrat({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
-  variable: '--font-plus-jakarta-sans',
+  variable: '--font-montserrat',
+});
+
+const mirza = Mirza({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-mirza',
+});
+
+const antonio = Antonio({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-antonio',
 });
 
 export const metadata = {
@@ -16,7 +31,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
+    <html lang="en" className={`${montserrat.variable} ${mirza.variable} ${antonio.variable}`}>
       <body className="bg-[#ECE8E1]">
         <CartProvider>
           <AppShell>{children}</AppShell>

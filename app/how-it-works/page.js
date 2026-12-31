@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Award, Clock3, PackageCheck } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
-import { ThemeProvider } from '@/components/ThemeProvider';
 import styles from '@/components/AppShell.module.css';
 
 const DETAILS = [
@@ -26,7 +25,7 @@ const DETAILS = [
 
 function HowItWorksContent() {
   return (
-    <main className={`${styles.doodlePage} px-5 pb-10 pt-5 text-app-ink`}>
+    <main className={`${styles.doodlePage} px-5 pt-5 text-app-ink`}>
       <div className="flex w-full items-center justify-between">
         <Link href="/" aria-label="Back to welcome" className="rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft aria-hidden="true" size={22} />
@@ -68,5 +67,5 @@ function HowItWorksContent() {
 }
 
 export default function HowItWorksPage() {
-  return <ThemeProvider><HowItWorksContent /></ThemeProvider>;
+  return <HowItWorksContent />;
 }

@@ -3,11 +3,21 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ClipboardList, LogOut, Mail, MapPin, Phone, Settings, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardList, FileText, Info, LogOut, Mail, MessageCircle, Phone, Settings, UserRound } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import styles from '@/components/AppShell.module.css';
 
 const ADMIN_EMAILS = ['mellowhealthyfoods@gmail.com', 'maherpatel07@gmail.com', 'jashit81@gmail.com'];
+
+function ProfileRow({ href, icon: Icon, label }) {
+  return (
+    <Link href={href} className="flex min-h-11 items-center gap-3 border-b border-app-border/70 px-1 py-2.5 text-sm font-semibold text-deep-violet last:border-0">
+      <Icon size={18} className="shrink-0" />
+      <span className="flex-1">{label}</span>
+      <ArrowRight size={16} className="shrink-0" />
+    </Link>
+  );
+}
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -37,63 +47,73 @@ export default function ProfilePage() {
   }, []);
 
   const logout = async () => {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      router.replace('/');
+    } catch (signOutError) {
       console.error('Unable to sign out.', signOutError);
-      setError(signOutError.message || 'Unable to sign out.');
-      return;
+      setError(signOutError instanceof Error ? signOutError.message : 'Unable to sign out.');
     }
-    router.replace('/');
   };
 
-  const name = user?.user_metadata?.full_name || user?.user_metadata?.name || 'Mellow member';
   const email = user?.email || 'Not signed in';
-  const phone = user?.user_metadata?.phone || user?.phone;
+  const name = user?.user_metadata?.full_name
+    || user?.user_metadata?.name
+    || user?.email?.split('@')[0]
+    || 'Mellow member';
+  const phone = user?.user_metadata?.phone || user?.phone || 'Not added';
 
   return (
-    <main className={`${styles.doodlePage} px-4 py-7 text-app-ink`}>
+    <main className={`${styles.doodlePage} px-4 pt-4 text-app-ink`}>
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Your space</p>
-        <h1 className="mt-1 text-3xl font-extrabold text-app-ink">Profile</h1>
-        {error ? <p role="alert" className="mt-4 rounded-xl bg-soft-lavender/50 p-3 text-sm font-semibold text-deep-violet">{error}</p> : null}
-        <section className="mt-5 rounded-3xl bg-app-card p-5 shadow-sm">
-          <div className="flex items-center gap-4 pb-5">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-soft-lavender/70 text-deep-violet">
-              <UserRound size={30} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-app-muted">Welcome,</p>
-              <h2 className="truncate text-xl font-extrabold text-app-ink">{loading ? 'Loading…' : name}</h2>
-            </div>
+        <Link href="/home" className="flex min-h-10 items-center gap-2 text-sm font-semibold text-app-muted">
+          <ArrowLeft size={20} /> Back
+        </Link>
+        <h1 className="mt-1 text-center text-2xl font-extrabold">Profile</h1>
+
+        <section className="mt-4 text-center">
+          <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-soft-lavender text-[#4B3869]">
+            <UserRound size={66} strokeWidth={1.5} />
+          </span>
+          <h2 className="mt-2 truncate text-2xl font-extrabold">{loading ? 'Loading…' : name}</h2>
+        </section>
+
+        {error ? <p role="alert" className="mt-3 rounded-xl bg-soft-lavender/50 p-3 text-sm font-semibold text-deep-violet">{error}</p> : null}
+
+        <section aria-label="Contact information" className="mt-4 rounded-2xl bg-app-card px-4 py-2 shadow-sm">
+          <div className="flex items-start gap-3 border-b border-app-border/70 py-2.5 text-sm">
+            <Phone size={17} className="mt-0.5 shrink-0 text-app-muted" />
+            <span className="font-bold">Phone</span>
+            <span className="ml-auto break-all text-right text-xs text-app-muted">{phone}</span>
           </div>
-          <div className="space-y-4 py-5">
-            <div className="flex items-center gap-3 text-sm">
-              <Mail size={18} className="text-grey-brown" /><span className="break-all font-semibold">{email}</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <Phone size={18} className="text-grey-brown" /><span className="font-semibold">{phone || 'Phone not added'}</span>
-            </div>
-          </div>
-          <div className="space-y-4 border-t border-app-border py-5">
-            <div className="flex items-center gap-3 text-sm"><MapPin size={18} className="text-grey-brown" /><span><b>PCCOE Gate 3</b><span className="block text-xs text-app-muted">Afternoon Break · near Girls Mess</span></span></div>
-          </div>
-          <div className="grid gap-2">
-            <Link href="/orders" className="flex min-h-12 items-center justify-between rounded-xl bg-soft-lavender/45 px-4 py-3 text-sm font-bold text-deep-violet">
-              <span className="flex items-center gap-2"><ClipboardList size={17} /> Your orders</span><ArrowRight size={17} />
-            </Link>
-            <Link href="/settings" className="flex min-h-12 items-center justify-between rounded-xl bg-soft-lavender/30 px-4 py-3 text-sm font-bold text-deep-violet">
-              <span className="flex items-center gap-2"><Settings size={17} /> Settings</span><ArrowRight size={17} />
-            </Link>
-            {ADMIN_EMAILS.includes(String(user?.email || '').toLowerCase()) ? <Link href="/admin" className="flex min-h-12 items-center justify-between rounded-xl bg-deep-violet px-4 py-3 text-sm font-bold text-white">Admin dashboard <ArrowRight size={17} /></Link> : null}
-            {user ? (
-              <button type="button" onClick={logout} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-app-border px-4 py-3 text-sm font-bold text-app-muted hover:bg-soft-lavender/25">
-                <LogOut size={17} /> Sign out
-              </button>
-            ) : (
-              <Link href="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-grey-brown px-4 py-3 text-sm font-bold text-white">Sign in</Link>
-            )}
+          <div className="flex items-start gap-3 py-2.5 text-sm">
+            <Mail size={17} className="mt-0.5 shrink-0 text-app-muted" />
+            <span className="font-bold">Email</span>
+            <span className="ml-auto break-all text-right text-xs text-app-muted">{email}</span>
           </div>
         </section>
+
+        <section aria-label="Quick links" className="mt-3 rounded-2xl bg-app-card px-4 py-1 shadow-sm">
+          <ProfileRow href="/orders" icon={ClipboardList} label="Your orders" />
+          <ProfileRow href="/settings" icon={Settings} label="Settings" />
+          {ADMIN_EMAILS.includes(String(user?.email || '').toLowerCase()) ? <ProfileRow href="/admin" icon={UserRound} label="Admin dashboard" /> : null}
+        </section>
+
+        <section aria-label="Support and information" className="mt-3 rounded-2xl bg-app-card px-4 py-3 shadow-sm">
+          <h2 className="mb-1 px-1 text-sm font-extrabold">Support and Info</h2>
+          <ProfileRow href="/how-it-works" icon={Info} label="How Mellow works" />
+          <ProfileRow href="https://wa.me/?text=Hi%20Mellow" icon={MessageCircle} label="WhatsApp Support" />
+          <ProfileRow href="mailto:mellowhealthyfoods@gmail.com?subject=Terms%20and%20Refund%20Policy" icon={FileText} label="Terms & Refund Policy" />
+        </section>
+
+        {user ? (
+          <button type="button" onClick={logout} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-deep-violet px-4 py-3 text-sm font-bold text-white transition hover:brightness-110">
+            <LogOut size={18} /> Logout
+          </button>
+        ) : (
+          <Link href="/login" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-deep-violet px-4 py-3 text-sm font-bold text-white">Sign in</Link>
+        )}
       </div>
     </main>
   );

@@ -5,6 +5,7 @@
   --color-toasted-oat: var(--toasted-oat);
   --color-soft-lavender: var(--soft-lavender);
   --color-deep-violet: var(--deep-violet);
+  --color-dark-cocoa-brown: var(--dark-cocoa-brown);
   --color-fresh-matcha: var(--fresh-matcha);
   --color-grey-brown: var(--grey-brown);
   --color-charcoal-ink: var(--charcoal-ink);
@@ -14,7 +15,9 @@
   --color-app-ink: var(--app-ink);
   --color-app-muted: var(--app-muted);
   --color-app-border: var(--app-border);
-  --font-sans: var(--font-plus-jakarta-sans);
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+  --font-display: var(--font-mirza), serif;
+  --font-condensed: var(--font-antonio), sans-serif;
 }
 
 :root {
@@ -23,14 +26,15 @@
   --toasted-oat: #D6C3B3;
   --soft-lavender: #C8B8DB;
   --deep-violet: #4B3869;
-  --grey-brown: #5C4E44;
-  --fresh-matcha: var(--grey-brown);
+  --dark-cocoa-brown: #4A3728;
+  --grey-brown: var(--dark-cocoa-brown);
+  --fresh-matcha: var(--dark-cocoa-brown);
   --charcoal-ink: #1C1C1E;
   --app-bg: #F9F6F0;
   --app-surface: #FFFFFF;
   --app-card: #FFFFFF;
   --app-ink: #1C1C1E;
-  --app-muted: #5C4E44;
+  --app-muted: var(--dark-cocoa-brown);
   --app-border: #D6C3B3;
   --pattern-image: url('/images/pattern-light.webp');
 }
@@ -43,7 +47,7 @@
   --app-card: #302B35;
   --app-ink: #F9F6F0;
   --app-muted: #D6C3B3;
-  --app-border: #5C4E44;
+  --app-border: var(--dark-cocoa-brown);
   --pattern-image: url('/images/pattern-dark.webp');
 }
 
@@ -91,7 +95,7 @@ body {
   margin: 0;
   background: var(--app-bg);
   color: var(--app-ink);
-  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-family: var(--font-montserrat), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -119,6 +123,13 @@ select {
   background-image: var(--pattern-image);
   background-position: center;
   background-size: cover;
+}
+
+.text-hollow-antonio {
+  font-family: var(--font-antonio), sans-serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--app-ink);
+  letter-spacing: 0.04em;
 }
 
 @media print {

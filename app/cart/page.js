@@ -51,7 +51,7 @@ export default function CartPage() {
 
   if (getItemCount() === 0) {
     return (
-      <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
+      <main className={`${styles.doodlePage} flex min-h-screen items-center justify-center px-4 pt-10 text-app-ink`}>
         <section className="w-full rounded-[2rem] bg-app-surface p-7 text-center shadow-sm">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft-lavender/60 text-2xl">🥣</div>
           <h1 className="mt-4 text-2xl font-extrabold text-deep-violet">Your cart is waiting</h1>
@@ -65,7 +65,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className={`${styles.doodlePage} px-4 pb-8 pt-5 text-app-ink`}>
+    <main className={`${styles.doodlePage} px-4 pt-5 text-app-ink`}>
       <div>
         <Link href="/home" className="inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft size={20} /><span className="text-sm font-bold">Back to menu</span>

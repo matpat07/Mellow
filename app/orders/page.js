@@ -108,7 +108,7 @@ export default function OrdersPage() {
           const raw = window.localStorage.getItem(handoffKey(order.delivery_date));
           delivered[order.delivery_date] = raw ? JSON.parse(raw) : {};
         }
-        notify[order.id] = window.localStorage.getItem(`mellow_notify:${order.id}`) === 'true';
+        notify[order.delivery_date] = window.localStorage.getItem(`mellow_notify:batch:${order.delivery_date}`) === 'true';
       }
       setHandedOver(delivered);
       setNotifications(notify);
@@ -117,21 +117,44 @@ export default function OrdersPage() {
     }
   }, [orders]);
 
-  const toggleNotify = (orderId) => {
-    const next = !notifications[orderId];
-    setNotifications((current) => ({ ...current, [orderId]: next }));
+  const toggleNotify = (deliveryDate) => {
+    const next = !notifications[deliveryDate];
+    setNotifications((current) => ({ ...current, [deliveryDate]: next }));
     try {
-      window.localStorage.setItem(`mellow_notify:${orderId}`, String(next));
+      window.localStorage.setItem(`mellow_notify:batch:${deliveryDate}`, String(next));
     } catch (error) {
       console.error('Unable to save the pickup reminder preference.', error);
     }
   };
 
+  const activeBatchDate = orders
+    .filter((order) => {
+      const target = pickupAt(order.delivery_date);
+      return target !== null && now < target && !handedOver[order.delivery_date]?.[order.id];
+    })
+    .map((order) => order.delivery_date)
+    .sort((left, right) => pickupAt(left) - pickupAt(right))[0];
+  const activeBatchTarget = activeBatchDate ? pickupAt(activeBatchDate) : null;
+  const empty = !loading && orders.length === 0;
+
   return (
-    <main className={`${styles.doodlePage} px-4 py-7 text-app-ink`}>
+    <main className={`${styles.doodlePage} ${empty ? 'min-h-screen' : ''} px-4 pt-7 text-app-ink`}>
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Your Mellow moments</p>
         <h1 className="mt-1 text-3xl font-extrabold">Orders</h1>
+        {!loading && activeBatchDate ? (
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-soft-lavender/35 p-4">
+            <div>
+              <p className="text-sm font-extrabold text-deep-violet">Pickup at 12:00 PM IST · PCCOE Gate 3</p>
+              <p aria-live="polite" className="mt-1 font-mono text-sm font-bold text-deep-violet">
+                {now ? countdown(activeBatchTarget, now) : 'Loading countdown…'}
+              </p>
+            </div>
+            <button type="button" aria-pressed={Boolean(notifications[activeBatchDate])} onClick={() => toggleNotify(activeBatchDate)} className={`inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold ${notifications[activeBatchDate] ? 'bg-deep-violet text-white' : 'bg-app-surface text-deep-violet'}`}>
+              <Bell size={14} />{notifications[activeBatchDate] ? 'Notify Me: On' : 'Notify Me'}
+            </button>
+          </div>
+        ) : null}
         {loading ? <p role="status" className="mt-5 rounded-2xl bg-app-surface p-5 text-sm font-semibold text-app-muted">Looking up your orders…</p>
           : orders.length ? (
             <div className="mt-5 space-y-3">
@@ -156,12 +179,7 @@ export default function OrdersPage() {
                       </ul>
                       <p className="mt-3 border-t border-app-border pt-3 text-right text-sm font-extrabold">{price(order.total_amount)}</p>
                     </Link>
-                    {delivered ? <p className="mt-3 text-xs font-semibold text-app-muted">Pickup handoff complete · PCCOE Gate 3</p> : (
-                      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-soft-lavender/30 px-3 py-2">
-                        <p className="text-xs font-semibold text-deep-violet">Pickup at 12:00 PM IST <span className="block font-mono">{target && now ? countdown(target, now) : 'Date pending'}</span></p>
-                        <button type="button" aria-pressed={Boolean(notifications[order.id])} onClick={() => toggleNotify(order.id)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-bold ${notifications[order.id] ? 'bg-deep-violet text-white' : 'bg-app-surface text-deep-violet'}`}><Bell size={14} />{notifications[order.id] ? 'Notify Me: On' : 'Notify Me'}</button>
-                      </div>
-                    )}
+                    {delivered ? <p className="mt-3 text-xs font-semibold text-app-muted">Pickup handoff complete · PCCOE Gate 3</p> : null}
                   </article>
                 );
               })}

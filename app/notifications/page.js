@@ -54,7 +54,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <main className={`${styles.doodlePage} px-4 py-7 text-app-ink`}>
+    <main className={`${styles.doodlePage} px-4 pt-7 text-app-ink`}>
       <div>
         <Link href="/settings" className="inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft size={19} /><span className="text-sm font-bold">Settings</span>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { signInWithGoogle, sendEmailOtp, verifyEmailOtp } from '@/lib/auth';
+import styles from '@/components/AppShell.module.css';
 
 export default function LoginModal({ isOpen, onClose, onSuccess }) {
   const [step, setStep] = useState('email'); // 'email' | 'otp'
@@ -71,14 +72,15 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm">
-      <div className="mellow-pattern relative w-full max-w-[430px] overflow-hidden rounded-t-3xl border border-app-border bg-app-surface px-6 pb-7 pt-8 text-app-ink shadow-2xl">
-        <div className="absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(135deg,#D6C3B3_0px,#D6C3B3_7px,#F9F6F0_7px,#F9F6F0_14px)]" />
+    <div data-modal-overlay className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-md">
+      <div role="dialog" aria-modal="true" aria-labelledby="login-title" className={`mx-auto max-h-[calc(100svh-2rem)] w-full max-w-[380px] overflow-y-auto rounded-3xl border-0 px-6 py-6 text-app-ink shadow-2xl ${styles.modalDoodle}`}>
+        <div className="relative z-10">
         {/* Close Button */}
         <button
+          type="button"
           onClick={resetModal}
           aria-label="Close login"
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-soft-lavender/40 font-bold text-deep-violet transition hover:bg-soft-lavender/70"
+          className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full bg-soft-lavender/50 font-bold text-deep-violet transition hover:bg-soft-lavender/70"
         >
           ✕
         </button>
@@ -86,7 +88,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
         {/* Header */}
         <div className="mb-6">
           <p className="mb-6 text-center text-lg font-extrabold tracking-tight text-deep-violet">Mellow<span className="text-grey-brown">.</span></p>
-          <h2 className="text-2xl font-extrabold tracking-tight text-deep-violet">
+          <h2 id="login-title" className="text-2xl font-extrabold tracking-tight text-deep-violet">
             Login
           </h2>
           <p className="mt-1 text-sm text-app-muted">
@@ -98,7 +100,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-app-border bg-grey-brown px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-deep-violet active:scale-[0.99] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-deep-violet px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -192,6 +194,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
             {error}
           </p>
         )}
+        </div>
       </div>
     </div>
   );

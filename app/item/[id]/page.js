@@ -6,13 +6,18 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, Minus, Plus, Star } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { useCart } from '@/components/CartProvider';
-import { getCategoryLabel, getMenuGroup, getProductImage, getProtein, isAvailable } from '@/components/menu-utils';
+import { getCategoryLabel, getMenuGroup, getProtein, isAvailable } from '@/components/menu-utils';
 import styles from '@/components/AppShell.module.css';
 
 function getLayerImage(item) {
-  const group = getMenuGroup(item);
-  if (group === 'Sandwiches') return '/images/layers-sandwich.webp';
-  return getProductImage(item).includes('fruit') ? '/images/layers-fruit.webp' : '/images/layers-chocolate.webp';
+  const name = String(item?.name ?? '').trim().toLowerCase();
+  if (name === 'fruit & nut yogurt bowl') return '/images/layers-fruit-detail.webp';
+  if (name === 'choco almond yogurt bowl') return '/images/layers-chocolate-detail.webp';
+  if (name === 'classic pbj sandwich') return '/images/layers-sandwich-pbj-detail.webp';
+  if (name === 'choco pb banana sandwich') return '/images/layers-sandwich-banana-detail.webp';
+  return getMenuGroup(item) === 'Sandwiches'
+    ? '/images/layers-sandwich.webp'
+    : '/images/layers-chocolate-detail.webp';
 }
 
 function getLayers(item) {
@@ -63,7 +68,7 @@ export default function ItemDetailPage() {
 
   if (loading || error || !item) {
     return (
-      <main className={`${styles.doodlePage} px-4 py-8 text-app-ink`}>
+      <main className={`${styles.doodlePage} px-4 pt-8 text-app-ink`}>
         <div>
           <button type="button" onClick={goBack} className="mb-6 flex items-center gap-2 text-sm font-bold text-app-muted">
             <ArrowLeft size={19} /> Back to menu
@@ -85,20 +90,20 @@ export default function ItemDetailPage() {
   const total = (Number(item.price) || 0) * quantity;
 
   return (
-    <main className={`${styles.doodlePage} px-4 pb-8 pt-4 text-app-ink`}>
+    <main className={`${styles.doodlePage} px-4 pt-4 text-app-ink`}>
       <div>
         <button type="button" onClick={goBack} className="mb-4 inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft aria-hidden="true" size={21} /><span className="text-sm font-bold">Back to menu</span>
         </button>
 
         <section className="grid overflow-hidden rounded-[2rem] bg-app-surface shadow-sm">
-          <div className="relative h-64 overflow-hidden bg-toasted-oat/35 p-4">
+          <div className="relative min-h-[29rem] overflow-hidden bg-toasted-oat/35 p-4">
             <div className="absolute inset-0 rounded-b-[45%] bg-soft-lavender/30" />
-            <div className="relative mx-auto flex h-full max-w-md flex-col items-center">
+            <div className="relative mx-auto flex w-full flex-col items-center">
               <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.16em] text-app-muted">{getCategoryLabel(item)}</p>
-              <h1 className="mt-1 text-center text-3xl font-black uppercase leading-tight tracking-tight text-app-ink">{item.name}</h1>
+              <h1 className="font-display mt-1 text-center text-3xl font-bold leading-tight tracking-tight text-app-ink">{item.name}</h1>
               <span className="mt-2 rounded-full bg-warm-cream px-3 py-1 text-xs font-extrabold text-deep-violet">{getProtein(item)}</span>
-              <img src={getLayerImage(item)} alt={`${item.name} shown as separated ingredients`} className="relative z-10 mt-2 h-40 w-full object-contain" />
+              <img src={getLayerImage(item)} alt={`${item.name} shown as separated ingredients`} className="relative z-10 mx-auto mt-2 h-[280px] w-full max-w-[320px] object-contain" />
             </div>
           </div>
 
@@ -110,9 +115,7 @@ export default function ItemDetailPage() {
               </div>
               <span className="shrink-0 text-lg font-extrabold text-deep-violet">₹{Number(item.price) || 0}</span>
             </div>
-            <p className="mt-3 text-sm leading-6 text-app-muted">
-              {item.description || 'Creamy, satisfying and made fresh with thoughtful ingredients for a feel-good lunch break.'}
-            </p>
+            <p className="mt-3 text-sm leading-6 text-app-muted">{item.description}</p>
             <div className="mt-3 flex items-center gap-1 text-app-muted" aria-label="Rated 4.5 out of 5">
               {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={15} fill={star === 5 ? 'none' : 'currentColor'} />)}
               <span className="ml-1 text-xs font-semibold text-app-muted">4.5</span>
@@ -123,7 +126,7 @@ export default function ItemDetailPage() {
                 type="button"
                 aria-expanded={showLayers}
                 onClick={() => setShowLayers((current) => !current)}
-                className="flex min-h-11 w-full items-center justify-between rounded-xl bg-soft-lavender/30 px-3 text-left text-sm font-extrabold text-deep-violet"
+                className="flex min-h-11 w-full items-center justify-between rounded-xl bg-app-surface px-3 text-left text-sm font-extrabold text-deep-violet shadow-sm"
               >
                 A little layer by layer
                 <ChevronDown size={18} className={`transition-transform ${showLayers ? 'rotate-180' : ''}`} />
@@ -167,7 +170,7 @@ export default function ItemDetailPage() {
                     addItem({ ...item, qty: quantity });
                     router.push('/cart');
                   }}
-                  className="ml-2 min-h-12 flex-1 rounded-xl bg-grey-brown px-4 py-3 text-sm font-extrabold text-white transition hover:bg-deep-violet disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted"
+                  className="ml-2 min-h-12 flex-1 rounded-xl bg-deep-violet px-4 py-3 text-sm font-extrabold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted"
                 >
                   {available ? `Order for ₹${total}` : 'Sold out'}
                 </button>

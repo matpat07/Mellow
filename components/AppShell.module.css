@@ -3,10 +3,8 @@
   isolation: isolate;
   width: 100%;
   max-width: 430px;
-  min-height: 100svh;
   margin-inline: auto;
   overflow-x: hidden;
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   background-color: var(--app-bg);
   box-shadow: 0 0 36px rgb(28 28 30 / 12%);
 }
@@ -30,30 +28,47 @@
   opacity: 0.08;
 }
 
-.doodlePage > * {
+.modalDoodle {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--app-surface);
+}
+
+.modalDoodle::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: url('/images/pattern-light.webp');
+  background-position: center;
+  background-size: cover;
+  content: '';
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+:global(:root[data-theme='dark']) .modalDoodle::before {
+  background-image: url('/images/pattern-dark.webp');
+  opacity: 0.08;
+}
+
+.subtleBorder {
+  border-color: rgb(74 55 40 / 16%);
+}
+
+:global(:root[data-theme='dark']) .subtleBorder {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+.doodlePage > *:not([data-modal-overlay]) {
   position: relative;
   z-index: 1;
-}
-
-:global(body > header) {
-  width: 100%;
-  max-width: 430px;
-  margin-inline: auto;
-}
-
-.topBar {
-  width: 100%;
-  max-width: 430px;
 }
 
 :global(body > main) {
   width: 100%;
   max-width: 430px;
-  min-height: 100svh;
   margin-inline: auto;
   overflow-x: hidden;
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
-  box-shadow: 0 0 36px rgb(28 28 30 / 12%);
 }
 
 @media print {

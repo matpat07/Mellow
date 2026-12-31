@@ -22,7 +22,7 @@ export default function LoginPage() {
 
   return (
     <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
-      <div className="fixed left-4 top-4">
+      <div className="absolute left-4 top-4">
         <Link href="/" aria-label="Back to welcome" className="flex h-10 w-10 items-center justify-center rounded-full border border-app-border bg-app-surface text-app-muted">
           <ArrowLeft size={20} />
         </Link>
