@@ -81,67 +81,70 @@ export default function CutoffBanner() {
     ? Math.min(23, Math.max(0, configuredHour))
     : 0;
   const pickupWindow = settings?.pickup_window;
+  const pickupWindowText = String(pickupWindow ?? '').trim();
+  const showPickupWindow = pickupWindowText
+    && !PICKUP_LOCATION.toLowerCase().includes(pickupWindowText.toLowerCase());
   const maxBowls = settings?.max_daily_bowls;
 
   return (
     <section
       aria-label="Ordering and pickup information"
-      className={`rounded-3xl border p-4 shadow-sm sm:p-5 ${
+      className={`rounded-3xl border p-4 shadow-sm ${
         orderingOpen
-          ? 'border-toasted-oat/80 bg-white/80'
-          : 'border-toasted-oat/60 bg-toasted-oat/30'
+          ? 'border-app-border bg-app-surface/90'
+          : 'border-app-border bg-toasted-oat/20'
       }`}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3">
         <div className="min-w-0">
           {loadError ? (
             <>
-              <p className="text-sm font-bold text-deep-violet/75">Ordering status unavailable</p>
-              <p className="mt-1 text-sm font-semibold text-deep-violet/70">
+              <p className="text-sm font-bold text-app-ink/75">Ordering status unavailable</p>
+              <p className="mt-1 text-sm font-semibold text-app-muted">
                 Please check back shortly.
               </p>
             </>
           ) : settings === null ? (
             <>
-              <p className="text-sm font-bold text-deep-violet/75">Checking batch status</p>
-              <p className="mt-1 text-sm font-semibold text-deep-violet/70">
+              <p className="text-sm font-bold text-app-ink/75">Checking batch status</p>
+              <p className="mt-1 text-sm font-semibold text-app-muted">
                 Loading today’s ordering window…
               </p>
             </>
           ) : orderingOpen ? (
             <>
-              <p className="text-sm font-bold text-deep-violet">
+              <p className="text-sm font-bold text-app-ink">
                 Orders for the next batch close in
               </p>
               <p
                 aria-live="polite"
-                className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-deep-violet"
+                className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-app-ink"
               >
                 {now ? formatCountdown(getTimeUntilCutoff(now, cutoffHour)) : '— — : — — : — —'}
-                <span className="ml-2 font-sans text-xs font-semibold tracking-normal text-deep-violet/70">
+                <span className="ml-2 font-sans text-xs font-semibold tracking-normal text-app-muted">
                   IST
                 </span>
               </p>
             </>
           ) : (
             <>
-              <p className="text-sm font-bold text-deep-violet/75">Ordering Paused</p>
-              <p className="mt-1 text-lg font-extrabold tracking-tight text-deep-violet/70">
+              <p className="text-sm font-bold text-app-muted">Ordering Paused</p>
+              <p className="mt-1 text-lg font-extrabold tracking-tight text-app-muted">
                 Batch Closed
               </p>
             </>
           )}
         </div>
 
-        <div className="space-y-1 text-sm text-deep-violet/80 sm:text-right">
+        <div className="space-y-1 text-sm text-app-muted">
           <p className="font-semibold">{PICKUP_LOCATION}</p>
-          {pickupWindow ? <p>Pickup window: {String(pickupWindow)}</p> : null}
+          {showPickupWindow ? <p>Pickup window: {pickupWindowText}</p> : null}
           {maxBowls !== null && maxBowls !== undefined && maxBowls !== ''
             && Number.isFinite(Number(maxBowls)) ? (
             <p>Daily bowl limit: {maxBowls}</p>
           ) : null}
           {loadError ? (
-            <p role="status" className="font-medium text-charcoal-ink">
+            <p role="status" className="font-medium text-app-muted">
               {loadError}
             </p>
           ) : null}

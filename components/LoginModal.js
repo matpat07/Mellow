@@ -18,7 +18,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
     try {
       await signInWithGoogle(window.location.pathname);
     } catch (err) {
-      setError('Could not start Google login. Please try again.');
+      setError(err?.message || 'Could not start Google login. Please try again.');
       setLoading(false);
     }
   };
@@ -71,23 +71,25 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full sm:max-w-md bg-[#FAF6F0] text-[#3B261D] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl relative">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm">
+      <div className="mellow-pattern relative w-full max-w-[430px] overflow-hidden rounded-t-3xl border border-app-border bg-app-surface px-6 pb-7 pt-8 text-app-ink shadow-2xl">
+        <div className="absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(135deg,#D6C3B3_0px,#D6C3B3_7px,#F9F6F0_7px,#F9F6F0_14px)]" />
         {/* Close Button */}
         <button
           onClick={resetModal}
           aria-label="Close login"
-          className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-[#3B261D]/10 text-[#3B261D] font-bold hover:bg-[#3B261D]/20 transition"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-soft-lavender/40 font-bold text-deep-violet transition hover:bg-soft-lavender/70"
         >
           ✕
         </button>
 
         {/* Header */}
         <div className="mb-6">
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#3B261D]">
-            Welcome to Mellow
+          <p className="mb-6 text-center text-lg font-extrabold tracking-tight text-deep-violet">Mellow<span className="text-grey-brown">.</span></p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-deep-violet">
+            Login
           </h2>
-          <p className="text-sm text-[#3B261D]/70 mt-1">
+          <p className="mt-1 text-sm text-app-muted">
             Quick sign-in to pre-order your bowl. No password needed.
           </p>
         </div>
@@ -96,7 +98,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 bg-white border border-[#3B261D]/15 text-[#3B261D] font-semibold py-3 px-4 rounded-xl shadow-sm hover:bg-gray-50 active:scale-[0.99] transition disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-app-border bg-grey-brown px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-deep-violet active:scale-[0.99] disabled:opacity-60"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -120,36 +122,37 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
         </button>
 
         {/* Divider */}
-        <div className="flex items-center my-5">
-          <div className="flex-1 h-px bg-[#3B261D]/15" />
-          <span className="px-3 text-xs font-medium text-[#3B261D]/50 uppercase">
-            or email code
+        <div className="my-5 flex items-center">
+          <div className="h-px flex-1 bg-app-border" />
+          <span className="px-3 text-xs font-bold uppercase tracking-wide text-app-muted">
+            OR
           </span>
-          <div className="flex-1 h-px bg-[#3B261D]/15" />
+          <div className="h-px flex-1 bg-app-border" />
         </div>
 
         {/* Email OTP Form */}
         {step === 'email' ? (
           <form onSubmit={handleSendOtp} className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-app-muted">Login with Email</p>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@college.edu or gmail.com"
-              className="w-full px-4 py-3 rounded-xl bg-white border border-[#3B261D]/20 text-[#3B261D] placeholder:text-[#3B261D]/40 focus:outline-none focus:ring-2 focus:ring-[#953A90]"
+              className="w-full rounded-xl border border-app-border bg-app-bg px-4 py-3 text-app-ink outline-none placeholder:text-app-muted/70 focus:ring-2 focus:ring-soft-lavender"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#953A90] text-white font-semibold py-3 rounded-xl hover:bg-[#7e307a] active:scale-[0.99] transition disabled:opacity-60"
+              className="w-full rounded-xl bg-deep-violet py-3 font-semibold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {loading ? 'Sending code...' : 'Send 6-Digit Login Code'}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-3">
-            <p className="text-sm text-[#3B261D]/80">
+            <p className="text-sm text-app-muted">
               We sent a 6-digit code to <span className="font-semibold">{email}</span>.
             </p>
             <input
@@ -160,12 +163,12 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
               placeholder="123456"
-              className="w-full px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold rounded-xl bg-white border border-[#3B261D]/20 text-[#3B261D] focus:outline-none focus:ring-2 focus:ring-[#953A90]"
+              className="w-full rounded-xl border border-app-border bg-app-bg px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] text-app-ink outline-none focus:ring-2 focus:ring-soft-lavender"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#953A90] text-white font-semibold py-3 rounded-xl hover:bg-[#7e307a] active:scale-[0.99] transition disabled:opacity-60"
+              className="w-full rounded-xl bg-deep-violet py-3 font-semibold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {loading ? 'Verifying...' : 'Verify & Sign In'}
             </button>
@@ -176,7 +179,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
                 setOtp('');
                 setError('');
               }}
-              className="w-full text-xs font-medium text-[#953A90] hover:underline py-1"
+              className="w-full py-1 text-xs font-semibold text-deep-violet hover:underline"
             >
               Change email address
             </button>
@@ -185,7 +188,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
 
         {/* Error Message */}
         {error && (
-          <p className="mt-3 text-sm text-red-600 font-medium text-center">
+          <p role="alert" className="mt-3 text-center text-sm font-medium text-grey-brown">
             {error}
           </p>
         )}

@@ -1,6 +1,6 @@
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import CartProvider from '@/components/CartProvider';
-import Navbar from '@/components/Navbar';
+import AppShell from '@/components/AppShell';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -17,10 +17,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={plusJakartaSans.variable}>
-      <body>
+      <body className="bg-[#ECE8E1]">
         <CartProvider>
-          <Navbar />
-          {children}
+          <AppShell>{children}</AppShell>
         </CartProvider>
       </body>
     </html>

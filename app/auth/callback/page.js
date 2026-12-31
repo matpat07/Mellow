@@ -71,13 +71,13 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-warm-cream px-4 text-deep-violet">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9F6F0] px-4 text-[#4B3869]">
       <div
         role="status"
         aria-label="Signing you into Mellow"
-        className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-deep-violet/20 border-t-deep-violet"
+        className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#4B3869]/20 border-t-[#4B3869]"
       />
-      <p className="text-base font-medium">Signing you into Mellow...</p>
+      <p className="text-base font-medium">Signing you in…</p>
     </div>
   );
 }

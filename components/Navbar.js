@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import LoginModal from '@/components/LoginModal';
 import { supabase } from '@/lib/supabaseClient';
 
 export default function Navbar() {
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [authError, setAuthError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -33,6 +36,19 @@ export default function Navbar() {
 
   const email = user?.email ?? '';
   const initials = email.slice(0, 1).toUpperCase() || 'U';
+
+  const handleSignOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      setAuthError('');
+      router.replace('/');
+    } catch (error) {
+      console.error('Unable to sign out.', error);
+      setAuthError(error instanceof Error ? error.message : 'Unable to sign out. Please try again.');
+    }
+  };
 
   return (
     <>
@@ -60,8 +76,9 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => setIsLoginOpen(true)}
-            aria-label={user ? `Account for ${email || 'signed-in user'}` : 'Sign in'}
+            onClick={user ? handleSignOut : () => setIsLoginOpen(true)}
+            aria-label={user ? `Sign Out${email ? ` (${email})` : ''}` : 'Sign in'}
+            title={user ? 'Sign Out' : undefined}
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-deep-violet/20 bg-white/70 px-3 text-sm font-semibold text-deep-violet transition hover:bg-soft-lavender/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
           >
             {user ? (
@@ -69,13 +86,18 @@ export default function Navbar() {
                 <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-soft-lavender text-xs font-bold text-deep-violet">
                   {initials}
                 </span>
-                <span className="hidden max-w-36 truncate sm:inline">{email || 'Account'}</span>
+                <span className="hidden sm:inline">Sign Out</span>
               </>
             ) : (
               'Sign In'
             )}
           </button>
         </nav>
+        {authError ? (
+          <p role="alert" className="mx-auto max-w-6xl px-4 pb-2 text-right text-xs font-semibold text-charcoal-ink sm:px-6">
+            {authError}
+          </p>
+        ) : null}
       </header>
 
       <LoginModal

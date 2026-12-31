@@ -215,7 +215,7 @@ export default function CheckoutPage() {
   if (itemCount === 0) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-warm-cream px-4 py-10">
-        <section className="w-full max-w-md rounded-3xl border border-toasted-oat/80 bg-white/85 p-7 text-center shadow-sm sm:p-9">
+        <section className="w-full rounded-3xl border border-toasted-oat/80 bg-white/85 p-7 text-center shadow-sm">
           <span aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-soft-lavender text-2xl">
             🥣
           </span>
@@ -235,8 +235,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="w-full bg-warm-cream px-4 pb-20 pt-6 text-deep-violet sm:pt-9">
-      <div className="mx-auto w-full max-w-2xl">
+    <main className="w-full bg-warm-cream px-4 pb-20 pt-6 text-deep-violet">
+      <div className="w-full">
         <div className="mb-5">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-deep-violet/60">
             One last step
@@ -245,7 +245,7 @@ export default function CheckoutPage() {
           <p className="mt-2 text-sm text-deep-violet/75">Guest checkout — no account needed.</p>
         </div>
 
-        <section aria-labelledby="order-summary-title" className="rounded-3xl border border-toasted-oat/80 bg-white/85 p-4 shadow-sm sm:p-6">
+        <section aria-labelledby="order-summary-title" className="rounded-3xl border border-toasted-oat/80 bg-white/85 p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 id="order-summary-title" className="text-lg font-extrabold text-deep-violet">
               Your order
@@ -322,7 +322,7 @@ export default function CheckoutPage() {
           </div>
         </section>
 
-        <form onSubmit={handlePayment} className="mt-5 rounded-3xl border border-toasted-oat/80 bg-white/85 p-4 shadow-sm sm:p-6">
+        <form onSubmit={handlePayment} className="mt-5 rounded-3xl border border-toasted-oat/80 bg-white/85 p-4 shadow-sm">
           <h2 className="text-lg font-extrabold text-deep-violet">Your details</h2>
           <p className="mt-1 text-sm text-deep-violet/70">We’ll use these details for your order and pickup updates.</p>
 

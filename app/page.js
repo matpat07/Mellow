@@ -1,164 +1,62 @@
-'use client';
+import Link from 'next/link';
 
-import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
-import { useCart } from '@/components/CartProvider';
-import CartBar from '@/components/CartBar';
-import CutoffBanner from '@/components/CutoffBanner';
-import MenuCard from '@/components/MenuCard';
-
-const CATEGORIES = ['All', 'Combos', 'Curd Bowls', 'PB&J'];
-
-function getItemGroup(item) {
-  const name = String(item.name ?? '').toLowerCase();
-  const category = String(item.category ?? '').toLowerCase();
-  const value = `${name} ${category}`;
-
-  if (value.includes('combo')) return 'Combos';
-  if (value.includes('sandwich') || value.includes('pb&j') || value.includes('pbj')) return 'PB&J';
-  if (value.includes('curd') || value.includes('bowl')) return 'Curd Bowls';
-  return '';
-}
-
-function isCombo(item) {
-  return getItemGroup(item) === 'Combos';
-}
-
-export default function HomePage() {
-  const { addItem } = useCart();
-  const [menuItems, setMenuItems] = useState([]);
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-
-  useEffect(() => {
-    let isMounted = true;
-
-    supabase
-      .from('menu_items')
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .then(({ data, error }) => {
-        if (error) {
-          console.error('Unable to load the Mellow menu.', error);
-          if (isMounted) {
-            setLoadError('We couldn’t load the menu. Please try again shortly.');
-            setIsLoading(false);
-          }
-          return;
-        }
-        if (isMounted) {
-          setMenuItems(data ?? []);
-          setIsLoading(false);
-        }
-      })
-      .catch((error) => {
-        console.error('Unable to load the Mellow menu.', error);
-        if (isMounted) {
-          setLoadError('We couldn’t load the menu. Please try again shortly.');
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const visibleItems = useMemo(() => (
-    activeCategory === 'All'
-      ? menuItems
-      : menuItems.filter((item) => getItemGroup(item) === activeCategory)
-  ), [activeCategory, menuItems]);
-  const comboItem = menuItems.find(isCombo);
-  const comboAvailable = comboItem && comboItem.is_available !== false;
-
+export default function WelcomePage() {
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-warm-cream px-4 pb-32 pt-5 text-deep-violet sm:pt-8">
-      <div className="mx-auto w-full max-w-4xl">
-        <CutoffBanner />
+    <main className="mellow-pattern flex min-h-[100svh] flex-col overflow-hidden bg-app-bg px-6 pb-10 pt-8 text-app-ink">
+      <header className="flex w-full items-center justify-between">
+        <Link href="/" className="text-xl font-extrabold tracking-tight text-deep-violet">
+          Mellow<span className="text-grey-brown">.</span>
+        </Link>
+        <span className="rounded-full border border-app-border bg-app-surface/80 px-3 py-1.5 text-xs font-semibold text-app-muted">
+          Fresh lunch, made easy
+        </span>
+      </header>
 
-        <section
-          aria-labelledby="featured-combo-title"
-          className="mt-5 overflow-hidden rounded-3xl border border-soft-lavender bg-soft-lavender/70 p-5 shadow-sm sm:mt-7 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-7"
-        >
-          <div className="max-w-xl">
-            <span className="inline-flex rounded-full bg-deep-violet px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-white">
-              Best value · 32g protein
-            </span>
-            <h1 id="featured-combo-title" className="mt-3 text-2xl font-extrabold leading-tight text-deep-violet sm:text-3xl">
-              Curd Bowl + PB&J Combo
-            </h1>
-            <p className="mt-2 text-sm font-semibold text-deep-violet/80 sm:text-base">
-              ₹180 <span className="mx-1 opacity-50">·</span> Save ₹15 <span className="mx-1 opacity-50">·</span> 32g Protein
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={!comboAvailable}
-            onClick={() => {
-              if (comboItem) addItem(comboItem);
-            }}
-            className="mt-5 min-h-12 w-full rounded-2xl bg-fresh-matcha px-5 py-3 text-sm font-extrabold text-charcoal-ink transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal-ink disabled:cursor-not-allowed disabled:bg-toasted-oat disabled:text-charcoal-ink/70 sm:mt-0 sm:w-auto sm:shrink-0"
+      <section className="flex w-full flex-1 flex-col items-stretch gap-8 py-10">
+        <div className="relative z-10">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-soft-lavender/70 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-deep-violet">
+            Thick curd · Real fruit · Good days
+          </p>
+          <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight text-app-ink">
+            Eat Well,
+            <br />
+            <span className="text-deep-violet">Feel Well,</span>
+            <br />
+            Live Well.
+          </h1>
+          <p className="mt-5 text-base leading-7 text-app-muted">
+            A little more goodness in your day. Fresh yogurt bowls and feel-good sandwiches, ready for your next campus break.
+          </p>
+          <Link
+            href="/home"
+            className="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-grey-brown px-6 py-3 text-base font-bold text-white shadow-lg shadow-charcoal-ink/15 transition hover:-translate-y-0.5 hover:bg-deep-violet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet"
           >
-            {comboAvailable ? '+ Add Combo' : comboItem ? 'Sold Out' : 'Combo unavailable'}
-          </button>
-        </section>
+            Get started <span aria-hidden="true" className="text-xl">→</span>
+          </Link>
+          <p className="mt-4 text-xs font-medium text-app-muted">Pre-order today · Pick up tomorrow at PCCOE Gate 3</p>
+        </div>
 
-        <section aria-label="Menu" className="mt-7">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-deep-violet/60">Made fresh for you</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-deep-violet">Today’s menu</h2>
+        <div className="relative mx-auto w-full">
+          <div className="absolute -left-4 top-4 h-40 w-40 rounded-full bg-soft-lavender/60 blur-3xl" />
+          <div className="relative rotate-2 overflow-hidden rounded-[2rem] border border-app-border/80 bg-app-surface/80 p-3 shadow-2xl shadow-charcoal-ink/10">
+            <img
+              src="/images/bowl-chocolate.webp"
+              alt="Chocolate yogurt bowl topped with banana, berries and granola"
+              className="h-[20rem] w-full rounded-[1.5rem] object-cover"
+            />
+            <div className="absolute bottom-7 left-7 right-7 rounded-2xl border border-white/60 bg-warm-cream/95 p-4 shadow-lg">
+              <p className="text-xs font-bold uppercase tracking-wide text-grey-brown">A feel-good favorite</p>
+              <p className="mt-1 text-lg font-extrabold text-deep-violet">Choco Almond Yogurt Bowl</p>
+              <div className="mt-2 flex items-center justify-between text-sm font-bold text-charcoal-ink">
+                <span>20g+ protein</span><span>₹150</span>
+              </div>
             </div>
           </div>
-
-          <div
-            role="group"
-            aria-label="Filter menu by category"
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-          >
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`min-h-10 shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet ${
-                    isActive
-                      ? 'border-deep-violet bg-deep-violet text-white'
-                      : 'border-toasted-oat bg-white/70 text-deep-violet hover:bg-soft-lavender/40'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-
-          {loadError ? (
-            <p role="alert" className="mt-3 rounded-2xl border border-toasted-oat bg-white/80 p-4 text-sm font-semibold text-deep-violet">
-              {loadError}
-            </p>
-          ) : isLoading ? (
-            <p role="status" className="mt-3 py-8 text-center text-sm font-semibold text-deep-violet/70">
-              Loading the fresh menu…
-            </p>
-          ) : visibleItems.length > 0 ? (
-            <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {visibleItems.map((item) => <MenuCard key={item.id} item={item} />)}
-            </div>
-          ) : (
-            <p className="mt-3 rounded-2xl border border-toasted-oat bg-white/70 p-5 text-center text-sm font-semibold text-deep-violet/75">
-              No items in this category just yet.
-            </p>
-          )}
-        </section>
-      </div>
-
-      <CartBar />
+          <span className="absolute -right-2 top-10 rotate-6 rounded-full bg-soft-lavender px-4 py-2 text-sm font-extrabold text-deep-violet shadow-md">
+            Made fresh daily
+          </span>
+        </div>
+      </section>
     </main>
   );
 }
