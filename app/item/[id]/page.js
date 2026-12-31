@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Minus, Plus, Star } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Minus, Plus, Star } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { useCart } from '@/components/CartProvider';
 import { getCategoryLabel, getMenuGroup, getProductImage, getProtein, isAvailable } from '@/components/menu-utils';
+import styles from '@/components/AppShell.module.css';
 
 function getLayerImage(item) {
   const group = getMenuGroup(item);
@@ -30,6 +31,7 @@ export default function ItemDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [showLayers, setShowLayers] = useState(false);
 
   useEffect(() => {
     if (!id) return undefined;
@@ -61,7 +63,7 @@ export default function ItemDetailPage() {
 
   if (loading || error || !item) {
     return (
-      <main className="min-h-[calc(100svh-5rem)] bg-app-bg px-4 py-8 text-app-ink">
+      <main className={`${styles.doodlePage} px-4 py-8 text-app-ink`}>
         <div>
           <button type="button" onClick={goBack} className="mb-6 flex items-center gap-2 text-sm font-bold text-app-muted">
             <ArrowLeft size={19} /> Back to menu
@@ -83,20 +85,20 @@ export default function ItemDetailPage() {
   const total = (Number(item.price) || 0) * quantity;
 
   return (
-    <main className="min-h-[calc(100svh-5rem)] bg-app-bg px-4 pb-8 pt-4 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 pb-8 pt-4 text-app-ink`}>
       <div>
         <button type="button" onClick={goBack} className="mb-4 inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft aria-hidden="true" size={21} /><span className="text-sm font-bold">Back to menu</span>
         </button>
 
-        <section className="grid overflow-hidden rounded-[2rem] border border-app-border bg-app-surface shadow-sm">
-          <div className="relative min-h-[22rem] overflow-hidden bg-toasted-oat/45 p-4">
+        <section className="grid overflow-hidden rounded-[2rem] bg-app-surface shadow-sm">
+          <div className="relative h-64 overflow-hidden bg-toasted-oat/35 p-4">
             <div className="absolute inset-0 rounded-b-[45%] bg-soft-lavender/30" />
             <div className="relative mx-auto flex h-full max-w-md flex-col items-center">
               <p className="mt-3 text-xs font-extrabold uppercase tracking-[0.16em] text-app-muted">{getCategoryLabel(item)}</p>
               <h1 className="mt-1 text-center text-3xl font-black uppercase leading-tight tracking-tight text-app-ink">{item.name}</h1>
               <span className="mt-2 rounded-full bg-warm-cream px-3 py-1 text-xs font-extrabold text-deep-violet">{getProtein(item)}</span>
-              <img src={getLayerImage(item)} alt={`${item.name} shown as separated ingredients`} className="relative z-10 mt-3 max-h-[20rem] w-full flex-1 object-contain" />
+              <img src={getLayerImage(item)} alt={`${item.name} shown as separated ingredients`} className="relative z-10 mt-2 h-40 w-full object-contain" />
             </div>
           </div>
 
@@ -116,16 +118,26 @@ export default function ItemDetailPage() {
               <span className="ml-1 text-xs font-semibold text-app-muted">4.5</span>
             </div>
 
-            <div className="mt-6">
-              <h3 className="text-sm font-extrabold text-app-ink">A little layer by layer</h3>
-              <ol className="mt-3 space-y-2">
-                {getLayers(item).map((layer, index) => (
-                  <li key={layer} className="flex items-center gap-3 rounded-xl border border-app-border bg-app-bg px-3 py-2.5 text-sm font-semibold text-app-ink">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-soft-lavender/70 text-xs font-extrabold text-deep-violet">{index + 1}</span>
-                    {layer}
-                  </li>
-                ))}
-              </ol>
+            <div className="mt-4">
+              <button
+                type="button"
+                aria-expanded={showLayers}
+                onClick={() => setShowLayers((current) => !current)}
+                className="flex min-h-11 w-full items-center justify-between rounded-xl bg-soft-lavender/30 px-3 text-left text-sm font-extrabold text-deep-violet"
+              >
+                A little layer by layer
+                <ChevronDown size={18} className={`transition-transform ${showLayers ? 'rotate-180' : ''}`} />
+              </button>
+              {showLayers ? (
+                <ol className="mt-3 space-y-2">
+                  {getLayers(item).map((layer, index) => (
+                    <li key={layer} className="flex items-center gap-3 rounded-xl bg-app-bg px-3 py-2.5 text-sm font-semibold text-app-ink">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-soft-lavender/70 text-xs font-extrabold text-deep-violet">{index + 1}</span>
+                      {layer}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
             </div>
 
             {cartQty ? <p className="mt-4 text-xs font-semibold text-app-muted">{cartQty} currently in your cart</p> : null}

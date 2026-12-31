@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Bell } from 'lucide-react';
+import styles from '@/components/AppShell.module.css';
 
 const STORAGE_KEY = 'mellow_notification_preferences';
 const PREFERENCES = [
@@ -53,7 +54,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <main className="min-h-[calc(100svh-5rem)] bg-app-bg px-4 py-7 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 py-7 text-app-ink`}>
       <div>
         <Link href="/settings" className="inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft size={19} /><span className="text-sm font-bold">Settings</span>

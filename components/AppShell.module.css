@@ -1,0 +1,64 @@
+.doodlePage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100svh;
+  margin-inline: auto;
+  overflow-x: hidden;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  background-color: var(--app-bg);
+  box-shadow: 0 0 36px rgb(28 28 30 / 12%);
+}
+
+.doodlePage::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: url('/images/pattern-light.webp');
+  background-position: top center;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  content: '';
+  opacity: 0.06;
+  pointer-events: none;
+  user-select: none;
+}
+
+:global(:root[data-theme='dark']) .doodlePage::before {
+  background-image: url('/images/pattern-dark.webp');
+  opacity: 0.08;
+}
+
+.doodlePage > * {
+  position: relative;
+  z-index: 1;
+}
+
+:global(body > header) {
+  width: 100%;
+  max-width: 430px;
+  margin-inline: auto;
+}
+
+.topBar {
+  width: 100%;
+  max-width: 430px;
+}
+
+:global(body > main) {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100svh;
+  margin-inline: auto;
+  overflow-x: hidden;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  box-shadow: 0 0 36px rgb(28 28 30 / 12%);
+}
+
+@media print {
+  .doodlePage {
+    max-width: none;
+    box-shadow: none;
+  }
+}

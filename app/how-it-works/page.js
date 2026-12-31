@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Award, Clock3, PackageCheck } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import styles from '@/components/AppShell.module.css';
 
 const DETAILS = [
   {
@@ -22,9 +24,9 @@ const DETAILS = [
   },
 ];
 
-export default function HowItWorksPage() {
+function HowItWorksContent() {
   return (
-    <main className="mellow-pattern min-h-[100svh] bg-app-bg px-5 pb-10 pt-5 text-app-ink">
+    <main className={`${styles.doodlePage} px-5 pb-10 pt-5 text-app-ink`}>
       <div className="flex w-full items-center justify-between">
         <Link href="/" aria-label="Back to welcome" className="rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft aria-hidden="true" size={22} />
@@ -63,4 +65,8 @@ export default function HowItWorksPage() {
       </section>
     </main>
   );
+}
+
+export default function HowItWorksPage() {
+  return <ThemeProvider><HowItWorksContent /></ThemeProvider>;
 }

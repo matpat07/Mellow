@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowLeft, Minus, Plus, Tag, Trash2 } from 'lucide-react';
-import LoginModal from '@/components/LoginModal';
 import { useCart } from '@/components/CartProvider';
-import { supabase } from '@/lib/supabaseClient';
 import { getProductImage } from '@/components/menu-utils';
+import CartPaymentForm from '@/components/CartPaymentForm';
+import styles from '@/components/AppShell.module.css';
 
 function getMidnightCountdown(now) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -34,9 +33,7 @@ function formatPrice(value) {
 }
 
 export default function CartPage() {
-  const router = useRouter();
-  const { items, updateQty, getTotal, getItemCount } = useCart();
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { items, updateQty, updateNotes, getTotal, getItemCount } = useCart();
   const [countdown, setCountdown] = useState('--:--:--');
   const [coupon, setCoupon] = useState('');
   const [couponMessage, setCouponMessage] = useState('');
@@ -52,24 +49,10 @@ export default function CartPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const continueToCheckout = async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
-      console.error('Unable to verify sign-in before checkout.', error);
-      setCouponMessage('Could not verify your account. Please try again.');
-      return;
-    }
-    if (data.session) {
-      router.push('/checkout');
-      return;
-    }
-    setLoginOpen(true);
-  };
-
   if (getItemCount() === 0) {
     return (
-      <main className="flex min-h-[calc(100svh-5rem)] items-center justify-center bg-app-bg px-4 py-10 text-app-ink">
-        <section className="w-full rounded-[2rem] border border-app-border bg-app-surface p-7 text-center shadow-sm">
+      <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
+        <section className="w-full rounded-[2rem] bg-app-surface p-7 text-center shadow-sm">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft-lavender/60 text-2xl">🥣</div>
           <h1 className="mt-4 text-2xl font-extrabold text-deep-violet">Your cart is waiting</h1>
           <p className="mt-2 text-sm leading-6 text-app-muted">Find a fresh bowl or sandwich to make your next break a little better.</p>
@@ -82,7 +65,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-[calc(100svh-5rem)] bg-app-bg px-4 pb-8 pt-5 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 pb-8 pt-5 text-app-ink`}>
       <div>
         <Link href="/home" className="inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft size={20} /><span className="text-sm font-bold">Back to menu</span>
@@ -99,7 +82,7 @@ export default function CartPage() {
                 <img src={getProductImage(item)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <h2 className="line-clamp-2 text-sm font-extrabold text-app-ink">{item.name}</h2>
-                  {item.notes ? <p className="mt-1 line-clamp-1 text-[0.68rem] text-app-muted">{item.notes}</p> : null}
+                  <input aria-label={`Notes for ${item.name}`} value={item.notes || ''} onChange={(event) => updateNotes(item.id, event.target.value)} placeholder="Notes or allergies (optional)" className="mt-1 w-full bg-transparent text-xs text-app-muted outline-none placeholder:text-app-muted/75" />
                   <p className="mt-2 text-sm font-extrabold text-app-ink">{formatPrice(item.price)}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1 rounded-full border border-app-border bg-app-bg p-1">
@@ -145,21 +128,11 @@ export default function CartPage() {
               <p aria-live="polite" className="mt-0.5 font-mono text-lg font-extrabold text-deep-violet">{countdown} <span className="font-sans text-xs">IST</span></p>
             </div>
             <p className="mt-3 text-center text-[0.68rem] leading-5 text-app-muted">Pickup tomorrow at 12 PM · PCCOE Gate 3</p>
-            <button type="button" onClick={continueToCheckout} className="mt-4 min-h-12 w-full rounded-xl bg-grey-brown px-4 py-3 text-sm font-extrabold text-white transition hover:bg-deep-violet">
-              Place Order : {formatPrice(grandTotal)}
-            </button>
             <p className="mt-2 text-center text-[0.62rem] text-app-muted">Taxes and delivery are currently ₹0. The checkout total matches your item total.</p>
           </aside>
         </div>
+        <CartPaymentForm />
       </div>
-      <LoginModal
-        isOpen={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onSuccess={() => {
-          setLoginOpen(false);
-          router.push('/checkout');
-        }}
-      />
     </main>
   );
 }

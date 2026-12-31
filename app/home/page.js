@@ -1,15 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Moon, Sun } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { useCart } from '@/components/CartProvider';
-import { useTheme } from '@/components/ThemeProvider';
+import { ThemeProvider, useTheme } from '@/components/ThemeProvider';
 import CutoffBanner from '@/components/CutoffBanner';
 import { getCategoryLabel, getMenuGroup, getProductImage, getProtein, isAvailable } from '@/components/menu-utils';
+import styles from '@/components/AppShell.module.css';
 
-const CATEGORY_FILTERS = ['All', 'Yogurt Bowls', 'Sandwiches', 'Combos'];
+const CATEGORIES = [
+  { name: 'All', image: '/images/bowl-fruit.webp' },
+  { name: 'Yogurt Bowls', image: '/images/bowl-fruit.webp' },
+  { name: 'Sandwiches', image: '/images/sandwich-pbj.webp' },
+  { name: 'Combos', image: '/images/combo.webp' },
+];
 const PROMOS = [
   { title: 'Hit your daily protein goals.', badge: 'A delicious way to power your break.', image: '/images/bowl-fruit.webp', link: '/combo', action: 'Explore Combos' },
   { title: '100% fresh, every day.', badge: 'Small-batch prep every morning.', image: '/images/bowl-chocolate.webp', link: '/how-it-works', action: 'How it works' },
@@ -17,66 +24,59 @@ const PROMOS = [
   { title: 'A little goodness goes fast.', badge: 'Order before today’s window closes.', image: '/images/layers-fruit.webp', link: '/cart', action: 'View your cart' },
 ];
 
-function getFirstName(user) {
-  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name;
-  if (displayName) return displayName.trim().split(/\s+/)[0];
-  if (user?.email) return user.email.split('@')[0];
-  return 'there';
+function firstName(user) {
+  const name = user?.user_metadata?.full_name || user?.user_metadata?.name;
+  return name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || 'there';
 }
 
-function MenuTile({ item, onAdd }) {
-  const combo = getMenuGroup(item) === 'Combos';
+function getOffset(index, active, length) {
+  let offset = index - active;
+  if (offset > length / 2) offset -= length;
+  if (offset < -length / 2) offset += length;
+  return offset;
+}
+
+function MenuCard({ item, offset, onSelect, onAdd }) {
   const available = isAvailable(item);
+  const position = offset === 0
+    ? 'rotate-0 translate-y-0 scale-100 z-20 opacity-100'
+    : offset < 0
+      ? '-rotate-6 translate-y-4 scale-90 z-10 opacity-75'
+      : 'rotate-6 translate-y-4 scale-90 z-10 opacity-75';
+
   return (
-    <article className="group relative flex w-64 shrink-0 flex-col overflow-hidden rounded-[2rem] border border-app-border bg-app-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-      <Link href={combo ? '/combo' : `/item/${item.id}`} className="block">
-        <div className="relative h-60 overflow-hidden rounded-t-[9rem] bg-toasted-oat/45 p-2 pt-5">
-          <img
-            src={getProductImage(item)}
-            alt={item.name}
-            className="h-full w-full rounded-t-[8rem] object-cover transition duration-500 group-hover:scale-105"
-          />
-          <span className="absolute bottom-3 left-3 rounded-full bg-warm-cream/95 px-3 py-1.5 text-xs font-extrabold text-deep-violet shadow">
-            {getProtein(item)}
-          </span>
+    <article className={`absolute top-2 w-64 -translate-x-1/2 transition-all duration-300 ease-out ${position}`} style={{ left: `calc(50% + ${offset * 96}px)` }}>
+      <button type="button" onClick={() => onSelect(item, offset)} aria-label={`${offset === 0 ? 'View' : 'Center'} ${item.name}`} className="group block w-full overflow-hidden rounded-t-[999px] rounded-b-3xl bg-app-card text-left shadow-lg">
+        <div className="relative flex h-56 items-center justify-center overflow-hidden rounded-t-[999px] bg-toasted-oat/35 px-5 pt-7">
+          <img src={getProductImage(item)} alt="" className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105" />
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-soft-lavender px-3 py-1 text-xs font-semibold text-deep-violet shadow-sm">{getProtein(item)}</span>
         </div>
-      </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.13em] text-app-muted">{getCategoryLabel(item)}</p>
-            <Link href={combo ? '/combo' : `/item/${item.id}`} className="mt-1 block font-extrabold leading-snug text-app-ink hover:text-deep-violet">
-              {item.name}
-            </Link>
-          </div>
-          <span className="shrink-0 font-extrabold text-app-ink">₹{Number(item.price) || 0}</span>
+        <div className="px-4 pb-4 pt-3 text-center">
+          <p className="text-[0.65rem] font-bold uppercase tracking-[0.13em] text-app-muted">{getCategoryLabel(item)}</p>
+          <h3 className="mt-1 min-h-10 text-base font-extrabold leading-5 text-app-ink">{item.name}</h3>
+          <p className="mt-1 font-extrabold text-deep-violet">₹{Number(item.price) || 0}</p>
         </div>
-        <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-app-muted">
-          {item.description || 'Freshly prepared with creamy curd, real ingredients and a little Mellow goodness.'}
-        </p>
-        <button
-          type="button"
-          onClick={() => onAdd(item)}
-          disabled={!available}
-          className="mt-4 min-h-10 rounded-xl bg-grey-brown px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white transition hover:bg-deep-violet focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-violet disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted"
-        >
-          {available ? 'Buy now' : 'Sold out'}
-        </button>
-      </div>
+      </button>
+      <button type="button" onClick={() => onAdd(item)} disabled={!available} className="mt-3 min-h-10 w-full rounded-full bg-grey-brown px-4 py-2 text-xs font-extrabold tracking-wide text-white shadow-sm transition hover:bg-deep-violet disabled:cursor-not-allowed disabled:bg-app-border disabled:text-app-muted">
+        {available ? 'BUY NOW' : 'SOLD OUT'}
+      </button>
     </article>
   );
 }
 
-export default function HomeMenuPage() {
+function HomeMenuContent() {
+  const router = useRouter();
   const { addItem } = useCart();
   const { theme, toggleTheme } = useTheme();
   const [menuItems, setMenuItems] = useState([]);
   const [category, setCategory] = useState('All');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [promoIndex, setPromoIndex] = useState(0);
   const [user, setUser] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const swipeStart = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -84,18 +84,16 @@ export default function HomeMenuPage() {
       supabase.from('menu_items').select('*').order('sort_order', { ascending: true }),
       supabase.from('app_settings').select('is_ordering_open, daily_cutoff_hour, max_daily_bowls').eq('id', 1).maybeSingle(),
       supabase.auth.getSession(),
-    ]).then(([menuResult, settingsResult, sessionResult]) => {
+    ]).then(([menu, appSettings, session]) => {
       if (!active) return;
-      if (menuResult.error) {
-        console.error('Unable to load the menu.', menuResult.error);
+      if (menu.error) {
+        console.error('Unable to load the menu.', menu.error);
         setError('We couldn’t load the menu. Please try again shortly.');
-      } else {
-        setMenuItems(menuResult.data ?? []);
-      }
-      if (settingsResult.error) console.error('Unable to load ordering settings.', settingsResult.error);
-      setSettings(settingsResult.data ?? null);
-      if (sessionResult.error) console.error('Unable to load the current user.', sessionResult.error);
-      setUser(sessionResult.data?.session?.user ?? null);
+      } else setMenuItems(menu.data ?? []);
+      if (appSettings.error) console.error('Unable to load ordering settings.', appSettings.error);
+      setSettings(appSettings.data ?? null);
+      if (session.error) console.error('Unable to load the current user.', session.error);
+      setUser(session.data?.session?.user ?? null);
       setLoading(false);
     }).catch((loadError) => {
       console.error('Unable to load the Mellow home screen.', loadError);
@@ -104,115 +102,67 @@ export default function HomeMenuPage() {
         setLoading(false);
       }
     });
-
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setPromoIndex((current) => (current + 1) % PROMOS.length);
-    }, 5000);
+    const timer = window.setInterval(() => setPromoIndex((index) => (index + 1) % PROMOS.length), 5000);
     return () => window.clearInterval(timer);
   }, []);
 
-  const visibleItems = useMemo(() => (
-    category === 'All' ? menuItems : menuItems.filter((item) => getMenuGroup(item) === category)
-  ), [category, menuItems]);
+  const items = useMemo(() => menuItems.filter((item) => getMenuGroup(item) !== 'Combos' && (category === 'All' || getMenuGroup(item) === category)), [category, menuItems]);
+  const selectedIndex = items.length ? ((activeIndex % items.length) + items.length) % items.length : 0;
+  const cards = items.map((item, index) => ({ item, offset: getOffset(index, selectedIndex, items.length) })).filter(({ offset }) => Math.abs(offset) <= 1);
+  const combo = menuItems.find((item) => getMenuGroup(item) === 'Combos');
   const promo = PROMOS[promoIndex];
   const closed = settings?.is_ordering_open === false;
 
+  useEffect(() => setActiveIndex(0), [category]);
+  const move = (delta) => setActiveIndex((index) => items.length ? (index + delta + items.length) % items.length : 0);
+  const activate = (item, offset) => {
+    if (offset) setActiveIndex((index) => (index + offset + items.length) % items.length);
+    else router.push(`/item/${item.id}`);
+  };
+  const pointerUp = (event) => {
+    if (swipeStart.current === null) return;
+    const delta = event.clientX - swipeStart.current;
+    swipeStart.current = null;
+    if (Math.abs(delta) > 40) move(delta < 0 ? 1 : -1);
+  };
+
   return (
-    <main className="mellow-pattern min-h-[100svh] bg-app-bg px-4 pb-8 pt-5 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 pb-8 pt-5 text-app-ink`}>
       <div>
         <header className="flex items-center justify-between gap-4">
-          <div>
-            <Link href="/home" className="text-sm font-extrabold tracking-tight text-deep-violet">Mellow.</Link>
-            <p className="mt-1 text-sm font-semibold text-app-muted">Welcome, <span className="font-extrabold text-app-ink">{getFirstName(user)}</span></p>
-            <h1 className="text-3xl font-extrabold leading-tight text-app-ink">Let’s eat healthy!</h1>
-          </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} appearance`}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-app-border bg-app-surface text-app-muted shadow-sm"
-          >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
+          <div><Link href="/home" className="text-sm font-extrabold tracking-tight text-deep-violet">Mellow.</Link><p className="mt-1 text-sm font-semibold text-app-muted">Welcome, <span className="font-extrabold text-app-ink">{firstName(user)}</span></p><h1 className="text-3xl font-extrabold leading-tight text-app-ink">Let’s eat healthy!</h1></div>
+          <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} appearance`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-app-surface text-app-muted shadow-sm">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
         </header>
-
-        {closed ? (
-          <section role="status" className="mt-5 rounded-3xl border border-app-border bg-app-surface p-4">
-            <p className="font-extrabold text-app-ink">Ordering is paused for this batch</p>
-            <p className="mt-1 text-sm text-app-muted">Check back soon for the next lunch drop.</p>
-          </section>
-        ) : null}
-        <CutoffBanner />
-
+        {closed ? <section role="status" className="mt-5 rounded-3xl bg-app-surface p-4"><p className="font-extrabold">Ordering is paused for this batch</p><p className="mt-1 text-sm text-app-muted">Check back soon for the next lunch drop.</p></section> : null}
+        <div className="mt-4"><CutoffBanner /></div>
         <section aria-label="Mellow highlights" className="relative mt-5 min-h-48 overflow-hidden rounded-[2rem] bg-deep-violet p-5 text-white shadow-lg">
-          <div className="relative z-10 max-w-[62%]">
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-soft-lavender">A better break starts here</p>
-            <h2 className="mt-2 text-2xl font-extrabold leading-tight">{promo.title}</h2>
-            <p className="mt-2 text-sm leading-5 text-white/80">{promo.badge}</p>
-            <Link href={promo.link} className="mt-4 inline-flex items-center gap-1 rounded-full bg-warm-cream px-4 py-2 text-xs font-extrabold text-deep-violet hover:bg-soft-lavender">
-              {promo.action} <ChevronRight size={15} />
-            </Link>
-          </div>
-          <img src={promo.image} alt="" className="absolute -right-3 bottom-0 top-0 h-full w-[47%] object-contain mix-blend-screen" />
-          <div className="absolute bottom-3 right-5 z-10 flex gap-1.5" aria-label={`Promotion ${promoIndex + 1} of ${PROMOS.length}`}>
-            {PROMOS.map((entry, index) => (
-              <button
-                type="button"
-                key={entry.title}
-                aria-label={`Show promotion ${index + 1}`}
-                onClick={() => setPromoIndex(index)}
-                className={`h-1.5 rounded-full transition-all ${promoIndex === index ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`}
-              />
-            ))}
-          </div>
+          <div className="relative z-10 max-w-[62%]"><p className="text-[0.65rem] font-bold uppercase tracking-[0.17em] text-soft-lavender">A better break starts here</p><h2 className="mt-2 text-2xl font-extrabold leading-tight">{promo.title}</h2><p className="mt-2 text-sm leading-5 text-white/90">{promo.badge}</p><Link href={promo.link} className="mt-4 inline-flex items-center gap-1 rounded-full bg-warm-cream px-4 py-2 text-xs font-extrabold text-deep-violet">{promo.action} <ChevronRight size={15} /></Link></div>
+          <img src={promo.image} alt="" className="absolute -right-3 bottom-0 top-0 h-full w-[47%] object-contain" />
+          <div className="absolute bottom-3 right-5 z-10 flex gap-1.5" aria-label={`Promotion ${promoIndex + 1} of ${PROMOS.length}`}>{PROMOS.map((entry, index) => <button type="button" key={entry.title} aria-label={`Show promotion ${index + 1}`} onClick={() => setPromoIndex(index)} className={`h-1.5 rounded-full transition-all ${promoIndex === index ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`} />)}</div>
         </section>
-
+        {combo ? <section className="mt-5 flex items-center justify-between gap-3 rounded-3xl bg-deep-violet px-4 py-3 text-white"><div className="min-w-0"><p className="text-[0.62rem] font-bold uppercase tracking-wider text-soft-lavender">Featured combo</p><p className="truncate text-sm font-extrabold">{combo.name} · ₹{Number(combo.price) || 0}</p></div><Link href="/combo" className="shrink-0 rounded-full bg-soft-lavender px-3 py-2 text-xs font-extrabold text-deep-violet">Explore</Link></section> : null}
         <section className="mt-7">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Find your feel-good</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-app-ink">Categories</h2>
-            </div>
-            <Link href="/combo" className="text-xs font-bold text-deep-violet underline decoration-app-border underline-offset-4">Explore combos</Link>
+          <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.15em] text-app-muted">Find your feel-good</p><h2 className="mt-1 text-2xl font-extrabold">Menu</h2></div><span className="text-xs font-semibold text-app-muted">Swipe to explore</span></div>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {CATEGORIES.map(({ name, image }) => <button key={name} type="button" aria-pressed={category === name} onClick={() => name === 'Combos' ? router.push('/combo') : setCategory(name)} className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${category === name ? 'bg-deep-violet text-white' : 'bg-toasted-oat/70 text-deep-violet'}`}><img src={image} alt="" className="h-7 w-7 rounded-full object-cover" />{name}</button>)}
           </div>
-          <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2">
-            {CATEGORY_FILTERS.map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                aria-pressed={category === filter}
-                onClick={() => setCategory(filter)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${
-                  category === filter
-                    ? 'border-deep-violet bg-deep-violet text-white'
-                    : 'border-app-border bg-app-surface text-app-muted hover:bg-soft-lavender/30'
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          <div className="-mx-4 mt-3 flex gap-4 overflow-x-auto px-4 pb-4">
-            {loading ? (
-              <p role="status" className="w-full py-10 text-center text-sm font-semibold text-app-muted">Loading fresh picks…</p>
-            ) : error ? (
-              <p role="alert" className="w-full rounded-2xl border border-app-border bg-app-surface p-4 text-sm font-semibold text-app-ink">{error}</p>
-            ) : visibleItems.length ? (
-              visibleItems.map((item) => <MenuTile key={item.id} item={item} onAdd={addItem} />)
-            ) : (
-              <div className="w-full rounded-2xl border border-app-border bg-app-surface p-6 text-center">
-                <p className="font-bold text-app-ink">No items in this category yet.</p>
-                <p className="mt-1 text-sm text-app-muted">Try another Mellow favorite.</p>
-              </div>
-            )}
+          <div className="relative mt-3 h-[24rem] overflow-hidden touch-pan-y" onPointerDown={(event) => { swipeStart.current = event.clientX; }} onPointerUp={pointerUp} onPointerCancel={() => { swipeStart.current = null; }}>
+            {loading ? <p role="status" className="py-10 text-center text-sm font-semibold text-app-muted">Loading fresh picks…</p>
+              : error ? <p role="alert" className="rounded-2xl bg-app-surface p-4 text-sm font-semibold">{error}</p>
+                : items.length ? <>{cards.map(({ item, offset }) => <MenuCard key={item.id} item={item} offset={offset} onSelect={activate} onAdd={addItem} />)}
+                  {items.length > 1 ? <><button type="button" aria-label="Previous menu item" onClick={() => move(-1)} className="absolute left-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-app-surface/90 text-deep-violet shadow-sm"><ChevronLeft size={20} /></button><button type="button" aria-label="Next menu item" onClick={() => move(1)} className="absolute right-1 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-app-surface/90 text-deep-violet shadow-sm"><ChevronRight size={20} /></button></> : null}</>
+                  : <div className="rounded-2xl bg-app-surface p-6 text-center"><p className="font-bold">No items in this category yet.</p><p className="mt-1 text-sm text-app-muted">Try another Mellow favorite.</p></div>}
           </div>
         </section>
       </div>
     </main>
   );
+}
+
+export default function HomeMenuPage() {
+  return <ThemeProvider><HomeMenuContent /></ThemeProvider>;
 }

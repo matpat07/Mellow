@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
+import styles from '@/components/AppShell.module.css';
 
 function formatPrice(value) {
   const amount = Number(value);
@@ -44,7 +45,7 @@ function getTotal(order, lineItems) {
 
 function OrderFallback({ orderId, isNotFound }) {
   return (
-    <main className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-app-bg px-4 py-10 text-app-ink">
+    <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
       <section className="w-full rounded-3xl border border-app-border bg-app-card p-6 text-center shadow-sm">
         <span aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-soft-lavender text-2xl">
           🥣
@@ -137,7 +138,7 @@ export default function OrderPage() {
 
   if (status === 'loading') {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-app-bg px-4 py-10 text-app-ink">
+      <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
         <p role="status" className="rounded-2xl border border-app-border bg-app-surface px-5 py-4 text-sm font-semibold text-app-ink">
           Loading your order…
         </p>
@@ -154,7 +155,7 @@ export default function OrderPage() {
   const isPaid = paymentStatus === 'PAID';
 
   return (
-    <main className="w-full bg-app-bg px-4 pb-10 pt-6 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 pb-10 pt-6 text-app-ink`}>
       <div className="w-full">
         <section aria-labelledby="token-title" className="overflow-hidden rounded-3xl bg-deep-violet p-5 text-white shadow-lg">
           <div className="flex flex-wrap items-start justify-between gap-4">

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import LoginModal from '@/components/LoginModal';
 import { supabase } from '@/lib/supabaseClient';
+import styles from '@/components/AppShell.module.css';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function LoginPage() {
   }, [router]);
 
   return (
-    <main className="mellow-pattern flex min-h-[100svh] items-center justify-center bg-app-bg px-4 py-10 text-app-ink">
+    <main className={`${styles.doodlePage} flex items-center justify-center px-4 py-10 text-app-ink`}>
       <div className="fixed left-4 top-4">
         <Link href="/" aria-label="Back to welcome" className="flex h-10 w-10 items-center justify-center rounded-full border border-app-border bg-app-surface text-app-muted">
           <ArrowLeft size={20} />

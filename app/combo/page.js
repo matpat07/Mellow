@@ -7,6 +7,7 @@ import { ArrowLeft, Check, Circle } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { useCart } from '@/components/CartProvider';
 import { getMenuGroup, getProductImage, isAvailable } from '@/components/menu-utils';
+import styles from '@/components/AppShell.module.css';
 
 function Option({ item, selected, onSelect }) {
   return (
@@ -82,7 +83,7 @@ export default function ComboPage() {
   };
 
   return (
-    <main className="min-h-[calc(100svh-5rem)] bg-app-bg px-4 pb-8 pt-4 text-app-ink">
+    <main className={`${styles.doodlePage} px-4 pb-8 pt-4 text-app-ink`}>
       <div>
         <Link href="/home" className="inline-flex items-center gap-2 rounded-full p-2 text-app-muted hover:bg-soft-lavender/30">
           <ArrowLeft size={20} /><span className="text-sm font-bold">Menu</span>
